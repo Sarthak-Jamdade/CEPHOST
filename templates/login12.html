@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+</head>
+
+<body>
+
+<video class="bg-video" autoplay muted loop>
+    <source src="{{ url_for('static', filename='Login_Images/VID-20260211-WA0000.mp4') }}" type="video/mp4">
+</video>
+
+<div class="box">
+
+    <h2>Login</h2>
+
+    <form method="POST" action="/login">
+
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="password" type="password" placeholder="Password" required>
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <p>
+        Don't have account?
+        <a href="/signup">Create Account</a>
+    </p>
+
+</div>
+
+</body>
+</html>

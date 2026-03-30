@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Signup</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<video class="bg-video" autoplay muted loop>
+    <source src="{{ url_for('static', filename='Login_Images/VID-20260211-WA0000.mp4') }}" type="video/mp4">
+</video>
+
+<form method="POST" action="/register" enctype="multipart/form-data">
+
+<!-- STEP 1 -->
+<div id="step1">
+    <h2>Create Account</h2>
+
+    <div class="row">
+        <input name="fname" placeholder="First Name" required>
+        <input name="lname" placeholder="Last Name" required>
+    </div>
+
+    <input name="mname" placeholder="Middle Name">
+
+    <input type="password" name="password" placeholder="Password" required>
+    <input type="password" name="confirm_password" placeholder="Confirm Password" required>
+
+    <input type="email" name="email" placeholder="Email" required>
+
+    <label>Gender</label>
+    <input type="radio" name="gender" value="Male" required> Male
+    <input type="radio" name="gender" value="Female"> Female
+    <input type="radio" name="gender" value="Other"> Other
+
+    <input name="phone" placeholder="Phone">
+    <input type="date" name="dob">
+    <textarea name="address" placeholder="Address"></textarea>
+
+    <input name="father_name" placeholder="Father Name">
+    <input name="father_phone" placeholder="Father Phone">
+
+    <input name="mother_name" placeholder="Mother Name">
+    <input name="mother_phone" placeholder="Mother Phone">
+
+    <button type="button" onclick="nextStep()">Next</button>
+</div>
+
+<!-- STEP 2 -->
+<div id="step2" class="hidden">
+    <h2>Documents</h2>
+
+    <input name="nationality" placeholder="Nationality">
+
+    <input type="file" name="citizenship">
+    <input type="file" name="passport">
+    <input type="file" name="election">
+    <input type="file" name="id_card">
+
+    <button type="button" onclick="prevStep()">Back</button>
+    <button type="button" onclick="nextStep()">Next</button>
+</div>
+
+<!-- STEP 3 -->
+<div id="step3" class="hidden">
+    <h2>Academics</h2>
+
+    <input name="school10" placeholder="School 10">
+    <input name="board10" placeholder="Board 10">
+    <input name="year10" placeholder="Year 10">
+    <input name="cgpa10" placeholder="CGPA 10">
+
+    <input name="school12" placeholder="School 12">
+    <input name="board12" placeholder="Board 12">
+    <input name="year12" placeholder="Year 12">
+    <input name="cgpa12" placeholder="CGPA 12">
+
+    <input name="course" placeholder="Course">
+    <input name="prn" placeholder="PRN">
+    <input name="grad_year" placeholder="Graduation Year">
+
+    <input type="file" name="marksheet10">
+    <input type="file" name="marksheet12">
+
+    <button type="button" onclick="prevStep()">Back</button>
+    <button type="submit">Submit</button>
+</div>
+
+</form>
+
+<script>
+let step = 1;
+
+function nextStep() {
+    document.getElementById("step" + step).classList.add("hidden");
+    step++;
+    document.getElementById("step" + step).classList.remove("hidden");
+}
+
+function prevStep() {
+    document.getElementById("step" + step).classList.add("hidden");
+    step--;
+    document.getElementById("step" + step).classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>

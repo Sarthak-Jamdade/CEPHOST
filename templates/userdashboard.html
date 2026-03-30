@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+        :root {
+            --ink: #16100a;
+            --paper: #f4efe6;
+            --cream: #ece6d8;
+            --card-bg: #faf7f2;
+            --accent: #c8602a;
+            --accent2: #2a6e8c;
+            --muted: #7a7264;
+            --border: #d8d0be;
+            --shadow: rgba(22, 16, 10, 0.08);
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--paper);
+            font-family: 'DM Sans', sans-serif;
+            color: var(--ink);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── LOADER ── */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--ink);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.7s ease;
+        }
+
+        #loader img {
+            width: 130px;
+        }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            background: var(--ink);
+            color: var(--paper);
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            height: 62px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2.5px solid var(--accent);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.25);
+            gap: 0;
+            overflow: visible;
+        }
+
+        /* FIX: removed margin-top from topbar ul — was pushing nav items upward */
+        .topbar ul {
+            display: flex;
+            align-items: center;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .topbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 21px;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            color: var(--paper);
+            flex: 0 0 auto;
+            margin-right: 24px;
+            line-height: 62px;
+        }
+
+        .topbar-brand span {
+            color: var(--accent);
+        }
+
+        .topbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex: 1 1 auto;
+            justify-content: center;
+            overflow: hidden;
+            height: 62px;
+        }
+
+        .topbar-nav li {
+            display: flex;
+            align-items: center;
+            height: 62px;
+        }
+
+        .topbar-nav li a,
+        .topbar-nav li span {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 13px;
+            border-radius: 5px;
+            color: #b5a99a;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 400;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            white-space: nowrap;
+            letter-spacing: 0.01em;
+            line-height: 1;
+        }
+
+        .topbar-nav li a:hover,
+        .topbar-nav li span:hover {
+            background: rgba(200, 96, 42, 0.14);
+            color: #f0c4a0;
+        }
+
+        .topbar-nav li.active a {
+            background: rgba(200, 96, 42, 0.2);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 0 0 auto;
+            margin-left: 24px;
+            height: 62px;
+            overflow: hidden;
+        }
+
+        .topbar-user i {
+            font-size: 26px;
+            color: var(--accent);
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .topbar-user>div {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .topbar-user strong {
+            font-family: 'Playfair Display', serif;
+            font-size: 13px;
+            color: var(--paper);
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
+            display: block;
+        }
+
+        .topbar-user .role {
+            font-size: 10.5px;
+            color: var(--muted);
+            letter-spacing: 0.06em;
+            white-space: nowrap;
+            line-height: 1.3;
+        }
+
+        #menuToggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--paper);
+            font-size: 22px;
+            cursor: pointer;
+            padding: 4px;
+            line-height: 1;
+            margin-left: auto;
+        }
+
+        /* ── OVERLAY ── */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 150;
+            display: none;
+            backdrop-filter: blur(2px);
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* ── DRAWER ── */
+        .drawer {
+            position: fixed;
+            top: 62px;
+            left: -280px;
+            width: 260px;
+            height: calc(100% - 62px);
+            background: var(--ink);
+            z-index: 200;
+            padding: 20px 14px;
+            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-right: 2px solid var(--accent);
+            overflow-y: auto;
+        }
+
+        .drawer.active {
+            left: 0;
+        }
+
+        .drawer ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .drawer ul li a,
+        .drawer ul li span {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 7px;
+            color: #b5a99a;
+            text-decoration: none;
+            font-size: 14.5px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            margin-bottom: 3px;
+        }
+
+        .drawer ul li a:hover,
+        .drawer ul li span:hover {
+            background: rgba(200, 96, 42, 0.16);
+            color: #f0c4a0;
+        }
+
+        /* ── HERO ── */
+        .hero-strip {
+            background: linear-gradient(110deg, #16100a 55%, #2b1a0c 100%);
+            padding: 42px 52px;
+            border-bottom: 1px solid rgba(200, 96, 42, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-strip::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 80% 50%, rgba(200, 96, 42, 0.07) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .hero-strip::after {
+            content: 'PCCOE';
+            position: absolute;
+            right: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(80px, 12vw, 140px);
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.03);
+            pointer-events: none;
+            white-space: nowrap;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-label {
+            font-size: 10.5px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(28px, 4.5vw, 48px);
+            font-weight: 900;
+            color: var(--paper);
+            line-height: 1.12;
+            letter-spacing: -0.01em;
+        }
+
+        .hero-title span {
+            color: var(--accent);
+            font-style: italic;
+        }
+
+        /* ── MAIN WRAP ── */
+        .content-wrap {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 44px 36px;
+        }
+
+        /* ── SECTION HEADING ── */
+        .section-head {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .section-head h2 {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--muted);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .section-head::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* ── STAT CARDS ── */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin-bottom: 46px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 28px 26px 24px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 6px 6px 0 0;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px var(--shadow);
+        }
+
+        .stat-card h3 {
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.17em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 14px;
+        }
+
+        .stat-card span {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(36px, 5vw, 52px);
+            font-weight: 900;
+            color: var(--accent);
+            line-height: 1;
+            display: block;
+        }
+
+        /* ── INFO GRID ── */
+        /* FIX: changed minmax(310px, 1fr) → minmax(0, 1fr) with min-width fallback to prevent overflow */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 30px;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 28px var(--shadow);
+        }
+
+        .card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+            letter-spacing: -0.01em;
+        }
+
+        .card p {
+            font-size: 13.5px;
+            line-height: 1.8;
+            color: #4a4030;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .card p b {
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            min-width: 68px;
+            flex-shrink: 0;
+        }
+
+        .card.full {
+            grid-column: 1 / -1;
+        }
+
+        .card p a {
+            color: var(--accent2);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            transition: color 0.18s;
+        }
+
+        .card p a:hover {
+            color: var(--accent);
+        }
+
+        /* ── BUTTON ── */
+        .primary-btn {
+            margin-top: 22px;
+            width: 100%;
+            padding: 13px 20px;
+            border: 1.5px solid var(--accent);
+            border-radius: 5px;
+            background: transparent;
+            color: var(--accent);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.22s, color 0.22s, box-shadow 0.22s;
+        }
+
+        .primary-btn:hover {
+            background: var(--accent);
+            color: var(--paper);
+            box-shadow: 0 6px 22px rgba(200, 96, 42, 0.32);
+        }
+
+        .primary-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 900px) {
+            .topbar {
+                padding: 0 24px;
+            }
+
+            .hero-strip {
+                padding: 32px 28px;
+            }
+
+            .content-wrap {
+                padding: 32px 22px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .topbar-nav {
+                display: none;
+            }
+
+            .topbar-user strong,
+            .topbar-user .role {
+                display: none;
+            }
+
+            #menuToggle {
+                display: block;
+            }
+
+            .hero-strip {
+                padding: 26px 22px;
+            }
+
+            .content-wrap {
+                padding: 26px 16px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card.full {
+                grid-column: 1;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-strip {
+                padding: 20px 16px;
+            }
+
+            .content-wrap {
+                padding: 20px 12px;
+            }
+
+            .stat-card span {
+                font-size: 36px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                padding: 22px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Loader -->
+    <div id="loader">
+        <img src="Login_Images/Ai-powered marketing tools abstract.gif" alt="Loading...">
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+
+    <!-- MOBILE DRAWER -->
+    <nav class="drawer" id="drawer">
+        <ul>
+            <li><a href="/userdashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a href="/profile"><i class="fas fa-user"></i> Profile</a></li>
+            <li><span><i class="fas fa-calendar-check"></i> Attendance</span></li>
+            <li class="ApplyLeave"><span><i class="fas fa-file-alt"></i> Apply Leave</span></li>
+            <li id="user_Notifications_drawer"><span><i class="fas fa-bell"></i> Notifications</span></li>
+            <li><span onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</span></li>
+        </ul>
+    </nav>
+
+    <!-- TOP NAV -->
+    <header class="topbar">
+        <div class="topbar-brand">PCC<span>OE</span></div>
+
+        <ul class="topbar-nav">
+            <li class="active">
+                <a href="/userdashboard"><i class="fas fa-home"></i> Dashboard</a>
+            </li>
+
+            <li>
+                <a href="/profile"><i class="fas fa-user"></i> Profile</a>
+            </li>
+
+            <li>
+                <a href="#"><i class="fas fa-calendar-check"></i> Attendance</a>
+            </li>
+
+            <li class="ApplyLeave">
+                <a href="/leave"><i class="fas fa-file-alt"></i> Apply Leave</a>
+            </li>
+
+            <li>
+                <a href="/notifications"><i class="fas fa-bell"></i> Notifications</a>
+            </li>
+
+            <li>
+                <a href="/logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </li>
+        </ul>
+
+        <div class="topbar-user">
+            <i class="fas fa-user-circle"></i>
+            <div>
+                <strong>{{ user.first_name }}</strong><br>
+                <span class="role" style="font-size:11px;color:#7a7264;">Dashboard</span>
+            </div>
+        </div>
+
+        <button id="menuToggle">&#9776;</button>
+    </header>
+
+    <!-- HERO -->
+    <div class="hero-strip">
+        <div class="hero-label">Student Portal</div>
+        <div class="hero-title">Welcome back,<br><span>{{ user.first_name }}</span></div>
+    </div>
+
+    <!-- MAIN -->
+    <main class="content-wrap">
+
+        <!-- STATS -->
+        <div class="section-head">
+            <h2>Overview</h2>
+        </div>
+        <section class="stats">
+            <div class="stat-card">
+                <h3>Total Leaves</h3>
+                <span id="totalLeaves">0</span>
+            </div>
+        </section>
+
+        <!-- GRID -->
+        <div class="section-head">
+            <h2>Details</h2>
+        </div>
+        <section class="grid">
+
+            <div class="card">
+                <h2>Personal Information</h2>
+                <p><b>Email</b> <span>{{ user.email }}</span></p>
+                <p><b>Phone</b> <span>{{ user.phone }}</span></p>
+                <p><b>DOB</b> <span>{{ user.dob }}</span></p>
+                <p><b>Address</b> <span>{{ user.address }}</span></p>
+            </div>
+
+            <div class="card" id="applyLeaveCard">
+                <h2>Apply For Leave</h2>
+                <p>Submit leave requests after approval from class teacher.</p>
+                <button class="primary-btn">Apply Leave</button>
+            </div>
+
+            <div class="card full">
+                <h2>About PCCOE</h2>
+                <p>
+                    PCCOE is a leading engineering institute focused on innovation,
+                    research, and industry-ready education.
+                    <a href="College_Info.html">Read more</a>
+                </p>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Loader (optional)
+        window.addEventListener("load", () => {
+            const loader = document.getElementById("loader");
+            if (loader) {
+                setTimeout(() => {
+                    loader.style.opacity = "0";
+                    setTimeout(() => loader.style.display = "none", 500);
+                }, 800);
+            }
+        });
+
+        // Menu toggle (mobile)
+        const menuBtn = document.getElementById("menuToggle");
+        const sidebar = document.querySelector(".drawer");
+        const overlay = document.getElementById("overlay");
+
+        if (menuBtn) {
+            menuBtn.addEventListener("click", () => {
+                sidebar.classList.toggle("active");
+                overlay.classList.toggle("active");
+            });
+        }
+
+        if (overlay) {
+            overlay.addEventListener("click", () => {
+                sidebar.classList.remove("active");
+                overlay.classList.remove("active");
+            });
+        }
+
+        // Navigation buttons
+        document.querySelectorAll(".ApplyLeave").forEach(el => {
+            el.addEventListener("click", () => {
+                window.location.href = "/leave";
+            });
+        });
+
+        const notify = document.getElementById("user_Notifications");
+        if (notify) {
+            notify.addEventListener("click", () => {
+                window.location.href = "/notifications";
+            });
+        }
+
+        const notifyDrawer = document.getElementById("user_Notifications_drawer");
+        if (notifyDrawer) {
+            notifyDrawer.addEventListener("click", () => {
+                window.location.href = "/notifications";
+            });
+        }
+    </script>
+
+</body>
+
+</html>

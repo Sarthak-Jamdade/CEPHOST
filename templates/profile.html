@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+        integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
+    <meta charset="UTF-8">
+    <title>Profile Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+        :root {
+            --ink: #16100a;
+            --paper: #f4efe6;
+            --cream: #ece6d8;
+            --card-bg: #faf7f2;
+            --accent: #c8602a;
+            --accent2: #2a6e8c;
+            --muted: #7a7264;
+            --border: #d8d0be;
+            --shadow: rgba(22, 16, 10, 0.08);
+            --sidebar-w: 260px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--paper);
+            font-family: 'DM Sans', sans-serif;
+            color: var(--ink);
+            display: flex;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── LOADER ── */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--ink);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.7s ease;
+        }
+
+        #loader img {
+            width: 130px;
+        }
+
+        /* ── OVERLAY ── */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 150;
+            display: none;
+            backdrop-filter: blur(2px);
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--ink);
+            padding: 28px 16px 24px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            z-index: 200;
+            border-right: 2.5px solid var(--accent);
+            box-shadow: 4px 0 24px rgba(22, 16, 10, 0.18);
+            overflow-y: auto;
+            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar .profile {
+            text-align: center;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid rgba(200, 96, 42, 0.25);
+        }
+
+        .sidebar .profile i {
+            font-size: 56px;
+            color: var(--accent);
+        }
+
+        .sidebar .profile h4 {
+            margin-top: 10px;
+            font-family: 'Playfair Display', serif;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--paper);
+            letter-spacing: -0.01em;
+        }
+
+        .sidebar .profile p {
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar ul li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            margin-bottom: 4px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #b5a99a;
+            font-size: 14px;
+            font-weight: 400;
+            transition: background 0.2s, color 0.2s, transform 0.2s;
+        }
+
+        .sidebar ul li i {
+            font-size: 15px;
+            flex-shrink: 0;
+            width: 18px;
+            text-align: center;
+        }
+
+        .sidebar ul li a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .sidebar ul li:hover {
+            background: rgba(200, 96, 42, 0.14);
+            color: #f0c4a0;
+            transform: translateX(4px);
+        }
+
+        .sidebar ul li.active {
+            background: rgba(200, 96, 42, 0.22);
+            color: var(--accent);
+            font-weight: 600;
+            transform: translateX(4px);
+        }
+
+        /* ── MAIN CONTENT ── */
+        .main {
+            margin-left: var(--sidebar-w);
+            padding: 36px 36px 48px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* ── MENU BUTTON (mobile) ── */
+        #menuBtn {
+            display: none;
+            background: transparent;
+            border: 1.5px solid var(--accent);
+            border-radius: 5px;
+            color: var(--accent);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 8px 16px;
+            cursor: pointer;
+            margin-bottom: 24px;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        #menuBtn:hover {
+            background: var(--accent);
+            color: var(--paper);
+        }
+
+        /* ── PAGE HEADING ── */
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(26px, 3.5vw, 38px);
+            font-weight: 900;
+            color: var(--ink);
+            letter-spacing: -0.02em;
+            margin-bottom: 28px;
+        }
+
+        h1 span {
+            color: var(--accent);
+            font-style: italic;
+        }
+
+        /* ── SECTION LABEL ── */
+        h3 {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* ── TOP GRID ── */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+            gap: 20px;
+        }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 28px 26px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 6px 6px 0 0;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 28px var(--shadow);
+        }
+
+        /* ── INFO ROWS ── */
+        .info-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px 20px;
+            margin-top: 4px;
+        }
+
+        .info-row div {
+            font-size: 13.5px;
+            color: #4a4030;
+            line-height: 1.6;
+        }
+
+        /* ── LABELS ── */
+        .label {
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* ── DOCUMENTS ── */
+        .docs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .doc {
+            background: var(--cream);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 14px 16px;
+            font-size: 13px;
+            color: #4a4030;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+            min-width: 160px;
+            flex: 1 1 160px;
+        }
+
+        .doc:hover {
+            background: var(--paper);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px var(--shadow);
+        }
+
+        .doc strong {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 4px;
+        }
+
+        .doc a {
+            color: var(--accent2);
+            font-size: 12px;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            transition: color 0.18s;
+        }
+
+        .doc a:hover {
+            color: var(--accent);
+        }
+
+        /* ── FULL WIDTH CARD ── */
+        .card[style*="width: 100%"] {
+            grid-column: 1 / -1;
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 1024px) {
+            .main {
+                padding: 28px 24px 40px;
+            }
+
+            .info-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                left: -280px;
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px 16px 40px;
+            }
+
+            #menuBtn {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-row {
+                grid-template-columns: 1fr;
+            }
+
+            .docs {
+                flex-direction: column;
+            }
+
+            .doc {
+                min-width: unset;
+                flex: unset;
+            }
+
+            h1 {
+                font-size: 22px;
+                margin-bottom: 20px;
+            }
+
+            .card {
+                padding: 20px 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main {
+                padding: 16px 12px 32px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .card {
+                padding: 18px 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Loader -->
+    <div id="loader">
+        <img src="Login_Images/Ai-powered marketing tools abstract.gif" alt="Loading...">
+    </div>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="profile">
+            <i class="fas fa-user-circle"></i>
+            <h4 id="name">Student</h4>
+            <p>Dashboard</p>
+        </div>
+
+        <ul>
+            <li><a href="/userdashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a href="/profile"><i class="fas fa-user"></i> Profile</a></li>
+            <li><span><i class="fas fa-calendar-check"></i> Attendance</span></li>
+            <li class="ApplyLeave"><span><i class="fas fa-file-alt"></i> Apply Leave</span></li>
+            <li id="user_Notifications_drawer"><span><i class="fas fa-bell"></i> Notifications</span></li>
+            <li><span onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</span></li>
+        </ul>
+    </aside>
+
+
+    <!-- MAIN -->
+    <div class="main">
+        <button id="menuBtn" class="primary-btn" style="width:auto; padding:8px 14px; margin-bottom:20px;">☰
+            Menu</button>
+
+        <h1>Profile</h1>
+
+        <!-- TOP GRID -->
+        <div class="grid">
+
+            <div class="card">
+                <h3>Personal Information</h3>
+
+                <div class="info-row">
+                    <div>
+                        <span class="label">Full name</span><br>
+                        <span id="student_name">{{ user.first_name }} {{ user.middle_name }} {{ user.last_name }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Date of birth</span><br>
+                        <span id="dob">{{ user.dob }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Gender</span><br>
+                        <span id="gender">{{ user.gender }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Phone</span><br>
+                        <span id="phone">{{ user.phone }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Email</span><br>
+                        <span id="email">{{ user.email }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Address</span><br>
+                        <span id="address">{{ user.address }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Parents Information</h3>
+
+                <div class="info-row">
+                    <div>
+                        <span class="label">Father Name</span><br>
+                        <span id="father_name">{{ user.father_name }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Father Phone</span><br>
+                        <span id="father_phone">{{ user.father_phone }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Mother Name</span><br>
+                        <span id="mother_name">{{ user.mother_name }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Mother Phone</span><br>
+                        <span id="mother_phone">{{ user.mother_phone }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Acedemic Information of 10th Std</h3>
+
+                <div class="info-row">
+                    <div>
+                        <span class="label">School Name</span><br>
+                        <span id="school_name">{{ user.school10 }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Board Name</span><br>
+                        <span id="board_name">{{ user.board10 }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Year Of Passing</span><br>
+                        <span id="year_of_passing">{{ user.year10 }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Percentage</span><br>
+                        <span id="percentage">{{ user.cgpa10 }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Acedemic Information of 12th Std</h3>
+
+                <div class="info-row">
+                    <div>
+                        <span class="label">College Name</span><br>
+                        <span id="college_name">{{ user.school12 }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">University Name</span><br>
+                        <span id="university_name">{{ user.board12 }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Year Of Passing</span><br>
+                        <span id="year_of_passing_12th">{{ user.year12 }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Percentage</span><br>
+                        <span id="percentage_12th">{{ user.cgpa12 }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="width: 100%;">
+                <h3>Documents</h3>
+
+                <div class="docs">
+                    {% if documents %}
+                    {% for doc in documents %}
+                    <div class="doc">
+                        <strong>{{ doc.doc_type }}</strong><br>
+                        <a href="{{ url_for('uploaded_file', filename=doc.file_path.split('/')[-1]) }}" target="_blank">
+                            View Document
+                        </a>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <p class="label">No documents uploaded</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card">
+                <h3>Curent Course Information</h3>
+
+                <div class="info-row">
+                    <div>
+                        <span class="label">Course Name</span><br>
+                        <span id="course_name">{{ user.course }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">PRN</span><br>
+                        <span id="prn">{{ user.prn }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Graduation Year</span><br>
+                        <span id="graduation_year">{{ user.graduation_year }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">First Year Cgpa</span>
+                        <span id="First_Year_Grade">{{ user.first_year_cgpa }}</span>
+                    </div>
+
+                    <div>
+                        <span class="label">Second Year Cgpa</span>
+                        <span id="Second_Year_Grade">{{ user.second_year_cgpa }}</span>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+    </div>
+
+    <script>
+
+
+        // document.getElementById("menuBtn").addEventListener("click", function () {
+        //     document.querySelector(".sidebar").classList.toggle("active");
+        // });
+
+        const menuBtn = document.getElementById("menuBtn");
+        const SideBar = document.querySelector(".sidebar");
+        const overlay = document.getElementById("overlay");
+
+        menuBtn.addEventListener("click", () => {
+            SideBar.classList.toggle("active");
+            overlay.classList.toggle("active");
+        })
+
+        overlay.addEventListener("click", () => {
+            SideBar.classList.remove("active");
+            overlay.classList.remove("active");
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+
+            const email = localStorage.getItem("email");
+            if (!email) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            const MIN_LOADING_TIME = 1500;
+            const startTime = Date.now();
+
+            /* ==============================
+               API REQUESTS
+            ============================== */
+
+            const userRequest = fetch("http://127.0.0.1:5000/get-user", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email })
+            }).then(res => res.json());
+
+            const academicRequest = fetch("http://127.0.0.1:5000/get-academics", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email })
+            }).then(res => res.json());
+
+            const documentRequest = fetch("http://127.0.0.1:5000/get-documents", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email })
+            }).then(res => res.json());
+
+            /* ==============================
+               WAIT FOR ALL DATA
+            ============================== */
+
+            Promise.all([userRequest, academicRequest, documentRequest])
+                .then(([user, acad, docs]) => {
+
+                    /* ===== USER DATA ===== */
+                    if (!user.message) {
+
+                        setText("name", user.name);
+                        setText("email", user.email);
+                        setText("phone", user.phone);
+                        setText("dob", user.dob);
+                        setText("gender", user.gender);
+                        setText("address", user.address);
+
+                        setText("father_name", user.father_name);
+                        setText("father_phone", user.father_phone);
+                        setText("mother_name", user.mother_name);
+                        setText("mother_phone", user.mother_phone);
+                    }
+
+                    /* ===== ACADEMICS ===== */
+                    if (acad && Object.keys(acad).length !== 0) {
+
+                        setText("school_name", acad.school10);
+                        setText("board_name", acad.board10);
+                        setText("year_of_passing", acad.year10);
+                        setText("percentage", acad.cgpa10);
+
+                        setText("college_name", acad.school12);
+                        setText("university_name", acad.board12);
+                        setText("year_of_passing_12th", acad.year12);
+                        setText("percentage_12th", acad.cgpa12);
+
+                        setText("course_name", acad.course);
+                        setText("prn", acad.prn);
+                        setText("graduation_year", acad.graduation_year);
+                    }
+
+                    /* ===== DOCUMENTS ===== */
+                    const container = document.getElementById("documents");
+                    container.innerHTML = "";
+
+                    if (!docs || docs.length === 0) {
+                        container.innerHTML = "<p class='label'>No documents uploaded</p>";
+                    } else {
+
+                        const labels = {
+                            citizenship: "Citizenship Certificate",
+                            passport: "Passport",
+                            election_card: "Election Card",
+                            national_id: "National ID",
+                            passport_photo: "Passport Photo",
+                            marksheet_10: "10th Marksheet",
+                            marksheet_12: "12th Marksheet",
+                            transcript: "Transcript",
+                            migration_certificate: "Migration Certificate"
+                        };
+
+                        docs.forEach(doc => {
+
+                            const div = document.createElement("div");
+                            div.className = "doc";
+                            div.style.cursor = "pointer";
+
+                            const label = labels[doc.doc_type] || doc.doc_type;
+
+                            div.innerHTML = `
+                        <strong>📄 ${label}</strong><br>
+                        <span class="label">Uploaded: ${doc.uploaded_at}</span>
+                    `;
+
+                            div.onclick = () => {
+                                window.open(
+                                    `http://127.0.0.1:5000/open-document/${doc.id}`,
+                                    "_blank"
+                                );
+                            };
+
+                            container.appendChild(div);
+                        });
+                    }
+
+                    /* ===== HIDE LOADER SMOOTHLY ===== */
+                    const elapsed = Date.now() - startTime;
+                    const remaining = Math.max(0, MIN_LOADING_TIME - elapsed);
+
+                    setTimeout(() => {
+                        const loader = document.getElementById("loader");
+                        loader.style.opacity = "0";
+                        setTimeout(() => loader.style.display = "none", 600);
+                    }, remaining);
+
+                })
+                .catch(err => {
+                    console.error("Error loading profile:", err);
+                    document.getElementById("loader").style.display = "none";
+                });
+
+        });
+
+        /* ==============================
+           HELPER FUNCTION
+           Prevents undefined text
+        ============================== */
+        function setText(id, value) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.innerText = value || "-";
+            }
+        }
+
+        const Notifications = document.getElementById("Notifications");
+        const ApplyLeave = document.getElementById("ApplyLeave");
+        const Dashboard = document.getElementById("Dashboard");
+
+
+        Notifications.addEventListener("click", () => {
+            window.location.href = "user_notifications.html";
+        });
+
+        ApplyLeave.addEventListener("click", () => {
+            window.location.href = "LeaveA.html";
+        });
+
+        Dashboard.addEventListener("click", () => {
+            window.location.href = "user_dashboard.html";
+        });
+
+        /* ==============================
+           LOGOUT
+        ============================== */
+        function logout() {
+            localStorage.removeItem("email");
+            window.location.href = "login.html";
+        }
+    </script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Documents</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Background video */
+        .bg-video {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: -1;
+        }
+
+        /* Main container */
+        .form-box {
+            background: rgba(255, 255, 255, 0.97);
+            width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 30px 35px;
+            border-radius: 16px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        /* Section */
+        .section {
+            background: #f4f6ff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        /* Labels */
+        label {
+            display: block;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* File input */
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 8px;
+            border: 2px dashed #a5b4fc;
+            background: #eef1ff;
+            cursor: pointer;
+        }
+
+        /* Button */
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 650px) {
+            .form-box {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Background Video -->
+    <video class="bg-video" autoplay muted loop>
+        <source src="Login_Images/VID-20260211-WA0000.mp4" type="video/mp4">
+    </video>
+
+    <div class="form-box">
+
+        <h2>Upload Your Documents</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <div class="section">
+
+                <label>Citizenship</label>
+                <input type="file" name="citizenship" required>
+
+                <label>Passport</label>
+                <input type="file" name="passport" required>
+
+                <label>Election Card (Optional)</label>
+                <input type="file" name="election_card">
+
+                <label>National ID (Optional)</label>
+                <input type="file" name="national_id">
+
+            </div>
+
+            <div class="section">
+
+                <label>Passport Photo</label>
+                <input type="file" name="passport_photo" required>
+
+                <label>10th Marksheet</label>
+                <input type="file" name="marksheet_10" required>
+
+                <label>12th Marksheet</label>
+                <input type="file" name="marksheet_12" required>
+
+                <label>Transcript (Optional)</label>
+                <input type="file" name="transcript">
+
+                <label>Migration Certificate (Optional)</label>
+                <input type="file" name="migration_certificate">
+
+            </div>
+
+            <button type="submit">Upload Documents</button>
+
+        </form>
+
+    </div>
+
+</body>
+
+</html>
